@@ -52,7 +52,7 @@ const skillGroups = [
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12 sm:py-16">
+    <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
       <header className="space-y-4">
         <Badge variant="accent">About & Colophon</Badge>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">

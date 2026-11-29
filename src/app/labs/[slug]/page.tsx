@@ -52,7 +52,7 @@ export default async function LabDetailPage({
   if (!labView) notFound();
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10 sm:py-14">
+    <div className="mx-auto max-w-7xl px-6 py-10 sm:py-14">
       <div className="mb-6">
         <Link
           href="/labs"

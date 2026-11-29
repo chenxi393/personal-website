@@ -7,7 +7,7 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-24 border-t border-border/70 bg-background/60">
-      <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-sm font-medium text-foreground">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />

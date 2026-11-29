@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12 sm:py-16">
-      <header className="mb-10 max-w-2xl space-y-2">
+    <div className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
+      <header className="mb-10 max-w-3xl space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">项目与成果</h1>
         <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
           这里展示我正在维护和实验的工程项目、开源工具以及交互式原型。

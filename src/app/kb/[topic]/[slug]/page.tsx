@@ -53,8 +53,8 @@ export default async function KbNotePage({
   const { Content, headings } = await compileMdxContent(note.content);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_200px]">
+    <div className="mx-auto max-w-7xl px-6 py-10 sm:py-14">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_250px]">
         <KbSidebar topics={topics} activeHref={note.href} />
 
         <article className="min-w-0">

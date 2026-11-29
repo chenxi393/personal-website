@@ -31,7 +31,7 @@ export default function HomePage() {
   const kbTopics = getAllKbTopics();
 
   return (
-    <div className="mx-auto max-w-5xl px-6">
+    <div className="mx-auto max-w-7xl px-6">
       {/* Hero */}
       <section className="relative overflow-hidden py-16 sm:py-24">
         <div
@@ -39,7 +39,7 @@ export default function HomePage() {
           className="bg-dot-grid pointer-events-none absolute inset-0 -z-10 mask-[radial-gradient(ellipse_at_top,black_30%,transparent_75%)] opacity-70"
         />
 
-        <div className="max-w-2xl space-y-6">
+        <div className="max-w-3xl space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-muted-foreground shadow-2xs">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />

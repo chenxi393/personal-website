@@ -23,8 +23,8 @@ export default function KbIndexPage() {
   const totalNotes = topics.reduce((sum, topic) => sum + topic.notes.length, 0);
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12 sm:py-16">
-      <header className="mb-10 max-w-2xl space-y-2">
+    <div className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
+      <header className="mb-10 max-w-3xl space-y-2">
         <div className="flex items-center gap-2">
           <h1 className="text-3xl font-bold tracking-tight">知识库</h1>
           <Badge variant="secondary" className="tabular-nums">

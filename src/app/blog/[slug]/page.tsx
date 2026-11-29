@@ -47,7 +47,7 @@ export default async function BlogPostPage({
   const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10 sm:py-14">
+    <div className="mx-auto max-w-7xl px-6 py-10 sm:py-14">
       <div className="mb-8">
         <Link
           href="/blog"
@@ -58,7 +58,7 @@ export default async function BlogPostPage({
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_220px]">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_270px] xl:gap-16">
         <article className="min-w-0">
           <header className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
