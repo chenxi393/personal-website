@@ -1,0 +1,40 @@
+---
+title: "React Server Components 与静态导出的边界"
+summary: "理清 Next.js App Router 中 Server Component、Client Component 与 output: 'export' 之间的配合方式。"
+updatedAt: "2026-11-26"
+order: 1
+status: "evergreen"
+tags: ["React", "Next.js", "RSC"]
+---
+
+很多开发者误以为开启 `output: 'export'` 就无法享受 React Server Components（RSC）的红利。实际上，**Server Components 在构建期依然完整执行**。
+
+## 构建期渲染的核心优势
+
+在静态导出模式下，Server Component 会在 `next build` 阶段完成以下工作：
+
+- 读取本地文件系统中的 `.mdx` 内容并解析 Frontmatter。
+- 运行 `shiki` / `rehype-pretty-code` 进行语法高亮，浏览器端**零高亮脚本体积**。
+- 将生成的纯 HTML 与精简 RSC Payload 直接写入 `out/` 目录。
+
+```tsx title="Server Component 示例"
+// 该组件只在构建期执行，不会把 fs / gray-matter 打包到客户端 bundle
+import { getAllBlogPosts } from "@/lib/content";
+
+export default function BlogPage() {
+  const posts = getAllBlogPosts();
+  return <div>共 {posts.length} 篇文章</div>;
+}
+```
+
+## 何时声明 `"use client"`
+
+只在确实需要浏览器交互或状态时，在**最贴近叶子节点**的组件顶部添加 `"use client"`：
+
+- 表单筛选、标签切换、命令搜索面板（`⌘K`）
+- `IntersectionObserver` 目录高亮、剪贴板复制
+- Canvas / SVG 算法可视化与客户端计算工具
+
+<Callout type="tip" title="性能检查清单">
+尽量让页面壳和 MDX 正文保持为 Server Component，只把交互控件抽离成小颗粒度的 Client Component，能显著压低首屏 JavaScript 体积。
+</Callout>

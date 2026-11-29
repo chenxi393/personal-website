@@ -1,0 +1,67 @@
+---
+title: "为什么我用 Next.js 静态导出架构搭建个人网站"
+summary: "在免费托管、中国大陆访问速度、避免平台锁定与长期可扩展性之间，如何做出务实的个人网站架构权衡。"
+date: "2026-11-24"
+category: "系统架构"
+tags: ["Next.js", "架构设计", "EdgeOne", "个人网站"]
+featured: true
+---
+
+搭建一个长期维护的个人网站，最容易陷入两个极端：要么用过重的全栈框架把自己绑死在特定云平台上，要么用过于简陋的静态博客模板，后续想写一个交互式算法演示或接入 AI 能力时处处受限。
+
+这篇文章记录本站的架构设计思路，以及为什么 **Next.js App Router + 静态导出优先 + 独立后端解耦** 是一个在当前阶段非常均衡的工程方案。
+
+## 1. 核心约束与目标
+
+在动工之前，我明确了四条长期原则：
+
+1. **读写体验优先**：代码高亮、中文排版行高、深浅主题切换、目录导航和站内搜索都应该做到顺手且克制。
+2. **国内访问稳定且零成本**：初期不备案、不买独立服务器，优先依托腾讯 EdgeOne Pages 等边缘节点托管，同时能无缝迁移到 Cloudflare Pages 或 Vercel。
+3. **拒绝平台锁定**：不依赖特定云厂商的专有 KV、专有图像优化或专有 Edge Runtime API。
+4. **面向未来扩展**：内容层与交互层分离，后续引入 Go 或 Python 后端（评论、登录、AI 对话）时不需要重构站点。
+
+<Callout type="tip" title="架构核心原则">
+把「内容与界面分发」交给静态 CDN 边缘节点，把「状态与算力逻辑」留给独立 API 服务。这两层解耦之后，前端可以 0 成本托管在任意静态平台，后端则可以按需演进。
+</Callout>
+
+## 2. 双模式构建：`export` 与 `standalone`
+
+在 `next.config.ts` 中，我们可以通过一个环境变量控制构建产物形态：
+
+```ts title="next.config.ts"
+import type { NextConfig } from "next";
+
+const outputMode = process.env.NEXT_OUTPUT_MODE;
+
+const nextConfig: NextConfig = {
+  output: outputMode === "standalone" ? "standalone" : "export",
+  images: {
+    unoptimized: true,
+  },
+};
+
+export default nextConfig;
+```
+
+这样做的好处非常直接：
+
+| 部署场景 | 构建模式 | 托管产物 | 适用平台 |
+| :--- | :--- | :--- | :--- |
+| 默认免费托管 | `export` | 纯静态 `out/` 目录 | 腾讯 EdgeOne Pages / Cloudflare Pages / Vercel |
+| 自建服务器 / 容器 | `standalone` | 精简 Node 运行时 | Docker / 轻量云主机 / Kubernetes |
+
+## 3. 内容驱动：本地 MDX + 编译期索引
+
+所有的博客与知识库文档都以 `.mdx` 文件直接存放在 Git 仓库的 `content/` 目录中：
+
+- **版本可控**：每一篇文章的修改历史、代码片段迭代都在 Git 中清晰可查。
+- **零数据库运维**：不需要为博客内容维护 CMS 或数据库实例。
+- **交互能力完整**：由于底层仍是 React 19，你可以在文章里直接嵌入交互组件，或者通过 [实验室](/labs) 模块构建独立的可视化应用。
+
+<Callout type="info" title="关于国内构建稳定性">
+在字体选择上，本站刻意避免在构建期或运行时强依赖 Google Fonts 外部请求，采用针对中英文混排调优的本地与系统字体栈，既保证了国内访问的零阻塞首屏，也让 CI/CD 构建过程完全离线可控。
+</Callout>
+
+## 4. 下一步演进路线
+
+当前版本已经完整覆盖了博客、结构化知识库、项目展示、⌘K 全局搜索和两个客户端交互实验室。后续如果引入评论或 AI 问答功能，只需要配置 `NEXT_PUBLIC_API_BASE_URL` 指向独立的 Go 或 Python 服务即可平滑接入。

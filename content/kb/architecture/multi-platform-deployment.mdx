@@ -1,0 +1,40 @@
+---
+title: "零成本多平台部署清单：EdgeOne / Cloudflare / Docker"
+summary: "一套代码同时适配腾讯 EdgeOne Pages、Cloudflare Pages、Vercel 以及未来自托管 VPS 的配置指南。"
+updatedAt: "2026-11-28"
+order: 1
+status: "evergreen"
+tags: ["EdgeOne", "Cloudflare", "Docker", "部署"]
+---
+
+为了兼顾**国内访问速度**、**免费额度**与**随时迁移能力**，本站默认产物为标准静态目录 `out/`，不绑定任何云厂商专属适配层。
+
+## 1. 腾讯 EdgeOne Pages（推荐国内优先）
+
+在 EdgeOne Pages 控制台关联 GitHub 仓库后，使用以下构建配置：
+
+- **构建命令**：`pnpm build`
+- **输出目录**：`out`
+- **Node 版本**：`20` 或 `22`
+- **环境变量**：`NEXT_PUBLIC_SITE_URL=https://your-domain.com`
+
+## 2. Cloudflare Pages / Vercel
+
+完全相同的构建命令与输出目录即可上线，无需修改任何代码：
+
+```bash title="本地验证静态产物"
+pnpm build
+npx serve out
+```
+
+## 3. 未来独立服务器 / Docker 演进
+
+如果未来需要 SSR 或自建网关，只需在构建时切换环境变量即可生成独立 Node 服务产物：
+
+```bash title="Standalone 模式构建"
+NEXT_OUTPUT_MODE=standalone pnpm build
+```
+
+<Callout type="info" title="平滑接入 Go / Python 后端">
+静态前端与独立后端通过 HTTPS JSON / SSE 通信，在环境变量中设置 `NEXT_PUBLIC_API_BASE_URL` 即可启用 `src/lib/api-client.ts`，完全不破坏现有静态加速链路。
+</Callout>

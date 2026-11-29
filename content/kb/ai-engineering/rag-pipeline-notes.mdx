@@ -1,0 +1,20 @@
+---
+title: "RAG 检索增强管线的常见瓶颈与调优思路"
+summary: "从文档分块、混合检索到重排序（Rerank），梳理个人知识库接入 AI 问答时的工程实践要点。"
+updatedAt: "2026-11-25"
+order: 1
+status: "seedling"
+tags: ["RAG", "AI Engineering", "LLM"]
+---
+
+当个人知识库积累到上百篇笔记后，单纯的关键词匹配往往找不到「记得概念但忘了原词」的文档。引入轻量 RAG（Retrieval-Augmented Generation）是自然演进方向。
+
+## 典型三阶段检索链路
+
+1. **结构化切分（Structure-Aware Chunking）**：按 Markdown 的 `##` / `###` 标题边界分块，同时保留文章标题与所属专题作为上下文前缀，而不是生硬按固定字符截断。
+2. **混合召回（Hybrid Retrieval）**：将 BM25 精确关键词召回与 Embedding 语义向量召回结合（RRF 融合），对代码标识符和专有名词尤其有效。
+3. **重排与预算裁剪（Rerank & Budget）**：按相关性重排后，根据 Token 预算选取 Top-K 片段送入大模型，并在回答中强制附带原文链接。
+
+<Callout type="note" title="与本站的结合方式">
+本站所有文章本身就是结构清晰的 `.mdx` 文件。后续只需要在独立的 Python（FastAPI）服务中对 `content/` 目录增量建索引，前端即可通过流式接口实现「向我的知识库提问」。
+</Callout>

@@ -1,0 +1,27 @@
+---
+title: "Tailwind CSS v4 与 shadcn/ui 设计 Token 实践"
+summary: "如何在 Tailwind v4 中通过 CSS 变量管理语义化色彩、暗黑模式与中文排版体系。"
+updatedAt: "2026-11-22"
+order: 2
+status: "evergreen"
+tags: ["Tailwind CSS", "shadcn/ui", "Design System"]
+---
+
+Tailwind CSS v4 将配置从 `tailwind.config.js` 收敛回 CSS 原生的 `@theme` 指令，与 shadcn/ui 的语义化 CSS 变量天然契合。
+
+## 语义化 Token 分层
+
+相比在业务组件里直接写死 `bg-zinc-900 text-zinc-100`，更推荐统一消费语义变量：
+
+| Token | 浅色模式用途 | 深色模式用途 |
+| :--- | :--- | :--- |
+| `--background` | 页面主画布（`#fafafa`） | 暗黑画布（`#09090b`） |
+| `--card` | 卡片与浮层容器（`#ffffff`） | 微抬升表面（`#111114`） |
+| `--muted-foreground` | 辅助说明与时间戳 | 降低对比度的次要文字 |
+| `--border` | 1px 细腻分割线 | 低亮度描边 |
+
+## 中文长文排版要点
+
+- **行高**：中英文混排正文建议 `line-height: 1.75 ~ 1.85`，比纯英文默认值更舒展。
+- **单行宽度**：正文阅读列控制在 `65ch ~ 72ch`（约 `720px`）以内，减少眼球换行疲劳。
+- **等宽数字**：日期、统计数据、算法计数器加上 `tabular-nums` 避免数字跳动。

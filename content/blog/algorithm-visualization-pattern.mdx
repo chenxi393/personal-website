@@ -1,0 +1,77 @@
+---
+title: "从零构建可控的算法可视化：用生成器驱动状态流"
+summary: "为什么不要直接在 setTimeout 里修改组件 state？分享一种用 TypeScript Generator 实现可暂停、单步回放的算法可视化架构。"
+date: "2026-11-18"
+category: "工程实践"
+tags: ["TypeScript", "算法可视化", "React", "状态管理"]
+featured: true
+---
+
+在写算法可视化工具时，初学者最常见的写法是在排序循环内部穿插 `await sleep(50)` 和 `setArray([...arr])`。这种方式虽然起步快，但很快就会遇到三个痛点：
+
+- 难以实现**单步执行**（Step Forward）和**随时重置**。
+- 异步闭包容易产生竞态条件（切换算法时旧循环还在更新状态）。
+- 算法逻辑和 React UI 强耦合，无法做单元测试。
+
+## 1. 把算法改写为「快照帧生成器」
+
+一个更干净的解法是把排序算法写成纯函数，返回一组标准化的 `SortStep` 快照，或者使用 `Generator<SortStep>` 按需产出每一帧状态：
+
+```ts title="sorting-steps.ts"
+export interface SortStep {
+  array: number[];
+  comparing: [number, number] | null;
+  swapping: [number, number] | null;
+  sortedIndices: number[];
+  comparisons: number;
+  swaps: number;
+  note: string;
+}
+
+export function generateQuickSortSteps(input: number[]): SortStep[] {
+  const arr = [...input];
+  const steps: SortStep[] = [];
+  const sorted = new Set<number>();
+  let comparisons = 0;
+  let swaps = 0;
+
+  const snapshot = (
+    comparing: [number, number] | null,
+    swapping: [number, number] | null,
+    note: string
+  ) => {
+    steps.push({
+      array: [...arr],
+      comparing,
+      swapping,
+      sortedIndices: Array.from(sorted),
+      comparisons,
+      swaps,
+      note,
+    });
+  };
+
+  // ... 分区与递归过程按需调用 snapshot()
+  return steps;
+}
+```
+
+## 2. 播放器与算法逻辑彻底解耦
+
+当算法只负责产出 `SortStep[]` 帧序列后，React 组件就退化成了一个纯粹的「时间轴播放器」：
+
+- **播放 / 暂停**：用单一 `setInterval` 推进 `stepIndex`。
+- **单步调试**：只需要 `stepIndex + 1` 或 `stepIndex - 1`。
+- **变速播放**：直接调整定时器间隔，无需中断正在执行的算法栈。
+
+<Callout type="note" title="在线体验">
+你可以在本站的 [排序算法可视化实验室](/labs/sorting-visualizer) 中直接体验基于这套快照流架构实现的快速排序、归并排序、插入排序与冒泡排序。
+</Callout>
+
+## 3. 延伸思考
+
+这套「确定性状态快照流」模式不仅适合排序和图算法可视化，也同样适用于：
+
+- 前端状态机调试器
+- 分布式一致性协议（如 Raft）教学模拟
+- AI Agent 多步推理轨迹（Trace）的时间轴回放

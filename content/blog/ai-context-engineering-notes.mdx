@@ -1,0 +1,53 @@
+---
+title: "AI Engineering 笔记：上下文窗口管理与 Token 预算意识"
+summary: "构建真实可用的 LLM 应用时，为什么上下文工程（Context Engineering）往往比单纯堆砌 Prompt 技巧更决定上限。"
+date: "2026-11-10"
+category: "AI 应用"
+tags: ["AI Engineering", "LLM", "Prompt", "架构设计"]
+featured: true
+---
+
+随着主流大模型的上下文窗口普遍扩展到 128K 甚至 1M Token，一个常见的误区是「直接把所有文档和历史对话全塞进去就行」。但在真实工程场景里，上下文越长，延迟、成本以及注意力稀释（Lost in the Middle）问题都会迅速放大。
+
+## 1. 上下文预算的四层切分
+
+在设计一个稳定的 AI 应用后端（例如 Python FastAPI 或 Go 代理服务）时，我习惯把一次请求的上下文预算显式拆分为四个区域：
+
+1. **System Policy（系统约束）**：固定且精炼，控制角色、输出 Schema 与边界条件，尽量稳定以最大化 Prefix Cache 命中率。
+2. **Retrieved Knowledge（动态检索知识）**：来自向量检索或关键词重排的高信噪比片段，附带来源引用。
+3. **Working Memory（工作记忆）**：当前会话的摘要与最近 N 轮高相关对话。
+4. **Output Headroom（输出预留）**：明确为模型回答和工具调用预留足够空间，避免被截断。
+
+```python title="context_budget.py"
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class ContextBudget:
+    max_window: int = 128_000
+    system_reserve: int = 2_000
+    output_reserve: int = 4_096
+    rag_ratio: float = 0.45
+
+    @property
+    def available_for_dynamic(self) -> int:
+        return self.max_window - self.system_reserve - self.output_reserve
+```
+
+## 2. 中文与代码混合场景的估算经验
+
+在客户端做轻量估算（无需引入几 MB 的完整 BPE 词表）时，可以使用分层启发式规则快速得到接近真实值的参考区间：
+
+- **英文自然语言**：约 `0.75` 词 / Token（即 4 个英文字符约 1 Token）。
+- **简体中文正文**：约 `1.3 ~ 1.6` Token / 汉字（不同分词器略有差异）。
+- **代码与 JSON**：由于标点符号和缩进密集，往往比自然语言消耗多出 20% ~ 35%。
+
+<Callout type="tip" title="试试离线估算器">
+我把这套中英文 + 代码 Token 预算与模型成本估算逻辑做成了一个纯前端小工具，可以直接在 [LLM Token & 上下文估算器](/labs/token-estimator) 中体验。
+</Callout>
+
+## 3. 前后端演进建议
+
+如果个人网站后续需要接入真实的模型对话或知识库 RAG 检索：
+
+- **前端（本站）**：保持静态托管，通过 SSE (`text/event-stream`) 消费流式响应。
+- **后端（独立 Python/Go 服务）**：负责 API Key 保管、流式转发、限流鉴权与 RAG 索引查询，避免在浏览器端暴露任何密钥。
