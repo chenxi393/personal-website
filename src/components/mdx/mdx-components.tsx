@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PreBlock } from "@/components/mdx/pre-block";
+import { MermaidDiagram } from "@/components/mdx/mermaid-diagram";
 
 type CalloutType = "info" | "tip" | "warning" | "note";
 
@@ -114,4 +115,5 @@ export const mdxComponents = {
   pre: PreBlock,
   table: MdxTable,
   Callout,
+  Mermaid: MermaidDiagram,
 };

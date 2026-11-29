@@ -72,12 +72,49 @@ export interface CompiledMdx {
   headings: TocHeading[];
 }
 
+interface MdastNode {
+  type: string;
+  lang?: string | null;
+  value?: string;
+  name?: string;
+  attributes?: Array<{ type: string; name: string; value: string }>;
+  children?: MdastNode[];
+}
+
+function remarkMermaid() {
+  return (tree: MdastNode) => {
+    const visit = (node: MdastNode) => {
+      if (!Array.isArray(node.children)) return;
+      for (let i = 0; i < node.children.length; i++) {
+        const child = node.children[i];
+        if (child.type === "code" && child.lang === "mermaid" && child.value) {
+          node.children[i] = {
+            type: "mdxJsxFlowElement",
+            name: "Mermaid",
+            attributes: [
+              {
+                type: "mdxJsxAttribute",
+                name: "chart",
+                value: child.value,
+              },
+            ],
+            children: [],
+          };
+        } else {
+          visit(child);
+        }
+      }
+    };
+    visit(tree);
+  };
+}
+
 export async function compileMdxContent(source: string): Promise<CompiledMdx> {
   const headings: TocHeading[] = [];
 
   const evaluated = await evaluate(source, {
     ...runtime,
-    remarkPlugins: [remarkGfm],
+    remarkPlugins: [remarkGfm, remarkMermaid],
     rehypePlugins: [
       rehypeSlug,
       createRehypeExtractToc(headings),
