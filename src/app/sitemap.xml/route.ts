@@ -8,7 +8,15 @@ export function GET() {
   const baseUrl = siteConfig.url.replace(/\/+$/, "");
   const now = new Date().toISOString();
 
-  const staticRoutes = ["/", "/blog", "/kb", "/projects", "/labs", "/about"].map(
+  const staticRoutes = [
+    "/",
+    "/blog",
+    "/kb",
+    "/projects",
+    "/labs",
+    "/gallery",
+    "/about",
+  ].map(
     (route) => ({
       loc: `${baseUrl}${route === "/" ? "" : route}`,
       lastmod: now,

@@ -41,6 +41,12 @@ export function SiteFooter() {
           >
             实验室
           </Link>
+          <Link
+            href="/gallery"
+            className="transition-colors hover:text-foreground"
+          >
+            Gallery
+          </Link>
           <span className="hidden h-3 w-px bg-border sm:inline-block" />
           <div className="flex items-center gap-3">
             <a

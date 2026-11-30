@@ -28,6 +28,7 @@ export const siteConfig = {
     { title: "知识库", href: "/kb" },
     { title: "项目", href: "/projects" },
     { title: "实验室", href: "/labs" },
+    { title: "Gallery", href: "/gallery" },
     { title: "关于", href: "/about" },
   ] satisfies NavItem[],
 } as const;

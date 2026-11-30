@@ -62,7 +62,12 @@ pnpm build
 2. **新增博客文章**：在 `content/blog/` 下新建 `<slug>.mdx` 文件，写入 Frontmatter（`title`、`summary`、`date`、`category`、`tags`）。
 3. **新增知识库笔记**：在 `content/kb/<topic>/` 下新建 `.mdx` 文件；如需新专题，可在 `src/config/kb.ts` 中补充中文名称和简介。
 4. **新增项目**：编辑 `src/data/projects.ts`。
-5. **新增交互实验 / AI 工具**：在 `src/features/labs/` 中新建客户端组件，并在 `src/features/labs/registry.ts` 与 `src/app/labs/[slug]/page.tsx` 注册。
+5. **新增 Gallery 照片**：将本地照片通过内置脚本一键压缩转 WebP、彻底抹除 GPS/EXIF、上传至 Cloudflare R2（`personal-assets` / `https://assets.dyf.ink`）并自动追加到 `content/gallery.json`：
+   ```bash
+   pnpm gallery:add ./photo1.jpg ./photo2.jpg --location "京都 · 鸭川" --date 2026-11-30 --caption "可选说明"
+   ```
+   （也支持直接传文件夹路径，或加 `--dry-run` 仅本地预览；`caption` 为可选，默认隐藏，点开全屏灯箱后展示。）
+6. **新增交互实验 / AI 工具**：在 `src/features/labs/` 中新建客户端组件，并在 `src/features/labs/registry.ts` 与 `src/app/labs/[slug]/page.tsx` 注册。
 
 ## 部署指南
 
