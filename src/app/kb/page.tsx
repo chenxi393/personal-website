@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
+import { featureFlags } from "@/config/site";
 import { getAllKbTopics } from "@/lib/content";
 import { kbStatusLabels } from "@/config/kb";
 import { formatDate } from "@/lib/utils";
@@ -19,6 +21,8 @@ export const metadata: Metadata = {
 };
 
 export default function KbIndexPage() {
+  if (!featureFlags.kb) notFound();
+
   const topics = getAllKbTopics();
   const totalNotes = topics.reduce((sum, topic) => sum + topic.notes.length, 0);
 

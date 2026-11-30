@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { featureFlags } from "@/config/site";
 import { projects } from "@/data/projects";
 import { ProjectsGrid } from "@/components/projects/projects-grid";
 
@@ -8,6 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
+  if (!featureFlags.projects) notFound();
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
       <header className="mb-10 max-w-3xl space-y-2">

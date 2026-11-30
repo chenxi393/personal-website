@@ -20,33 +20,17 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-xs text-muted-foreground">
-          <Link
-            href="/blog"
-            className="transition-colors hover:text-foreground"
-          >
-            博客
-          </Link>
-          <Link href="/kb" className="transition-colors hover:text-foreground">
-            知识库
-          </Link>
-          <Link
-            href="/projects"
-            className="transition-colors hover:text-foreground"
-          >
-            项目
-          </Link>
-          <Link
-            href="/labs"
-            className="transition-colors hover:text-foreground"
-          >
-            实验室
-          </Link>
-          <Link
-            href="/gallery"
-            className="transition-colors hover:text-foreground"
-          >
-            Gallery
-          </Link>
+          {siteConfig.nav
+            .filter((item) => item.href !== "/")
+            .map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="transition-colors hover:text-foreground"
+              >
+                {item.title}
+              </Link>
+            ))}
           <span className="hidden h-3 w-px bg-border sm:inline-block" />
           <div className="flex items-center gap-3">
             <a

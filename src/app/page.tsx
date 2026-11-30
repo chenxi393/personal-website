@@ -10,7 +10,7 @@ import {
   Mail,
   Sparkles,
 } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { featureFlags, siteConfig } from "@/config/site";
 import { getAllBlogPosts, getAllKbTopics } from "@/lib/content";
 import { projects } from "@/data/projects";
 import { labsRegistry } from "@/features/labs/registry";
@@ -26,9 +26,11 @@ import {
 } from "@/components/ui/card";
 
 export default function HomePage() {
-  const recentPosts = getAllBlogPosts().slice(0, 4);
-  const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);
-  const kbTopics = getAllKbTopics();
+  const recentPosts = getAllBlogPosts().slice(0, 6);
+  const featuredProjects = featureFlags.projects
+    ? projects.filter((p) => p.featured).slice(0, 3)
+    : [];
+  const kbTopics = featureFlags.kb ? getAllKbTopics() : [];
 
   return (
     <div className="mx-auto max-w-7xl px-6">
@@ -66,18 +68,27 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button variant="outline" asChild>
-              <Link href="/labs">
-                <FlaskConical className="h-4 w-4" />
-                探索交互实验室
-              </Link>
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link href="/kb">
-                <BookOpen className="h-4 w-4" />
-                浏览知识库
-              </Link>
-            </Button>
+            {featureFlags.labs && (
+              <Button variant="outline" asChild>
+                <Link href="/labs">
+                  <FlaskConical className="h-4 w-4" />
+                  探索交互实验室
+                </Link>
+              </Button>
+            )}
+            {featureFlags.kb && (
+              <Button variant="ghost" asChild>
+                <Link href="/kb">
+                  <BookOpen className="h-4 w-4" />
+                  浏览知识库
+                </Link>
+              </Button>
+            )}
+            {!featureFlags.labs && !featureFlags.kb && (
+              <Button variant="outline" asChild>
+                <Link href="/about">关于我</Link>
+              </Button>
+            )}
           </div>
 
           <div className="flex items-center gap-4 pt-2 text-xs text-muted-foreground">
@@ -154,185 +165,201 @@ export default function HomePage() {
       </section>
 
       {/* Interactive Labs Preview */}
-      <section className="space-y-6 border-t border-border/70 py-14">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-semibold tracking-tight">
-                交互实验室
-              </h2>
-              <Badge variant="accent">
-                <Sparkles className="h-3 w-3" />
-                Live
-              </Badge>
+      {featureFlags.labs && (
+        <section className="space-y-6 border-t border-border/70 py-14">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-semibold tracking-tight">
+                  交互实验室
+                </h2>
+                <Badge variant="accent">
+                  <Sparkles className="h-3 w-3" />
+                  Live
+                </Badge>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                算法可视化、效率工具与 AI Engineering 实验场。
+              </p>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              算法可视化、效率工具与 AI Engineering 实验场。
-            </p>
+            <Link
+              href="/labs"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              全部实验
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-          <Link
-            href="/labs"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            全部实验
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {labsRegistry.map((lab) => (
-            <Link key={lab.slug} href={`/labs/${lab.slug}`} className="group">
-              <Card className="h-full transition-all hover:border-foreground/25 hover:shadow-sm">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {labsRegistry.map((lab) => (
+              <Link key={lab.slug} href={`/labs/${lab.slug}`} className="group">
+                <Card className="h-full transition-all hover:border-foreground/25 hover:shadow-sm">
+                  <CardHeader>
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge variant="accent">{lab.category}</Badge>
+                      <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+                    </div>
+                    <CardTitle className="pt-2 transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                      {lab.title}
+                    </CardTitle>
+                    <CardDescription>{lab.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-1.5">
+                      {lab.tags.map((tag) => (
+                        <Badge
+                          key={tag}
+                          variant="outline"
+                          className="text-[11px]"
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Knowledge Base Topics */}
+      {featureFlags.kb && (
+        <section className="space-y-6 border-t border-border/70 py-14">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">
+                个人知识库
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                按领域持续沉淀的结构化笔记与工程清单。
+              </p>
+            </div>
+            <Link
+              href="/kb"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              进入知识库
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {kbTopics.map((topic) => (
+              <Link
+                key={topic.slug}
+                href={topic.notes[0]?.href ?? "/kb"}
+                className="group"
+              >
+                <Card className="h-full transition-all hover:border-foreground/25 hover:shadow-sm">
+                  <CardHeader className="p-4">
+                    <div className="flex items-center justify-between">
+                      <BookOpen className="h-4 w-4 text-muted-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                        {topic.notes.length} 篇
+                      </span>
+                    </div>
+                    <CardTitle className="pt-2 text-[15px]">
+                      {topic.title}
+                    </CardTitle>
+                    <CardDescription className="line-clamp-2 text-xs">
+                      {topic.description}
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Featured Projects */}
+      {featureFlags.projects && (
+        <section className="space-y-6 border-t border-border/70 py-14">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">精选项目</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                代表性的开源工具、全栈应用与技术实验成果。
+              </p>
+            </div>
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              全部项目
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {featuredProjects.map((project) => (
+              <Card
+                key={project.slug}
+                className="flex h-full flex-col justify-between transition-all hover:border-foreground/25 hover:shadow-sm"
+              >
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="accent">{lab.category}</Badge>
-                    <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+                    <FolderGit2 className="h-4 w-4 text-muted-foreground" />
+                    <Badge
+                      variant={
+                        project.status === "已上线"
+                          ? "success"
+                          : project.status === "开源维护"
+                            ? "accent"
+                            : "secondary"
+                      }
+                    >
+                      {project.status}
+                    </Badge>
                   </div>
-                  <CardTitle className="pt-2 transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                    {lab.title}
-                  </CardTitle>
-                  <CardDescription>{lab.description}</CardDescription>
+                  <CardTitle className="pt-2">{project.name}</CardTitle>
+                  <CardDescription className="line-clamp-3">
+                    {project.description}
+                  </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
                   <div className="flex flex-wrap gap-1.5">
-                    {lab.tags.map((tag) => (
-                      <Badge key={tag} variant="outline" className="text-[11px]">
-                        {tag}
+                    {project.techStack.slice(0, 4).map((tech) => (
+                      <Badge
+                        key={tech}
+                        variant="outline"
+                        className="text-[11px]"
+                      >
+                        {tech}
                       </Badge>
                     ))}
                   </div>
+                  <div className="flex items-center gap-3 text-xs font-medium">
+                    {project.demoUrl && (
+                      <Link
+                        href={project.demoUrl}
+                        className="inline-flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        立即体验
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+                    {project.repoUrl && (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                      >
+                        源码
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Knowledge Base Topics */}
-      <section className="space-y-6 border-t border-border/70 py-14">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">个人知识库</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              按领域持续沉淀的结构化笔记与工程清单。
-            </p>
+            ))}
           </div>
-          <Link
-            href="/kb"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            进入知识库
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {kbTopics.map((topic) => (
-            <Link
-              key={topic.slug}
-              href={topic.notes[0]?.href ?? "/kb"}
-              className="group"
-            >
-              <Card className="h-full transition-all hover:border-foreground/25 hover:shadow-sm">
-                <CardHeader className="p-4">
-                  <div className="flex items-center justify-between">
-                    <BookOpen className="h-4 w-4 text-muted-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400" />
-                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                      {topic.notes.length} 篇
-                    </span>
-                  </div>
-                  <CardTitle className="pt-2 text-[15px]">
-                    {topic.title}
-                  </CardTitle>
-                  <CardDescription className="line-clamp-2 text-xs">
-                    {topic.description}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Projects */}
-      <section className="space-y-6 border-t border-border/70 py-14">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">精选项目</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              代表性的开源工具、全栈应用与技术实验成果。
-            </p>
-          </div>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            全部项目
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          {featuredProjects.map((project) => (
-            <Card
-              key={project.slug}
-              className="flex h-full flex-col justify-between transition-all hover:border-foreground/25 hover:shadow-sm"
-            >
-              <CardHeader>
-                <div className="flex items-center justify-between gap-2">
-                  <FolderGit2 className="h-4 w-4 text-muted-foreground" />
-                  <Badge
-                    variant={
-                      project.status === "已上线"
-                        ? "success"
-                        : project.status === "开源维护"
-                          ? "accent"
-                          : "secondary"
-                    }
-                  >
-                    {project.status}
-                  </Badge>
-                </div>
-                <CardTitle className="pt-2">{project.name}</CardTitle>
-                <CardDescription className="line-clamp-3">
-                  {project.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.techStack.slice(0, 4).map((tech) => (
-                    <Badge key={tech} variant="outline" className="text-[11px]">
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="flex items-center gap-3 text-xs font-medium">
-                  {project.demoUrl && (
-                    <Link
-                      href={project.demoUrl}
-                      className="inline-flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
-                    >
-                      立即体验
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
-                  )}
-                  {project.repoUrl && (
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                    >
-                      源码
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

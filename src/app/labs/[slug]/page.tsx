@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { featureFlags } from "@/config/site";
 import { getLabBySlug, labsRegistry } from "@/features/labs/registry";
 import { SortingVisualizer } from "@/features/labs/sorting-visualizer";
 import { TokenEstimator } from "@/features/labs/token-estimator";
@@ -44,6 +45,8 @@ export default async function LabDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  if (!featureFlags.labs) notFound();
+
   const { slug } = await params;
   const lab = getLabBySlug(slug);
   if (!lab) notFound();

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Clock, RefreshCw } from "lucide-react";
+import { featureFlags } from "@/config/site";
 import {
   getAllKbNotes,
   getAllKbTopics,
@@ -42,6 +43,8 @@ export default async function KbNotePage({
 }: {
   params: Promise<{ topic: string; slug: string }>;
 }) {
+  if (!featureFlags.kb) notFound();
+
   const { topic, slug } = await params;
   const note = getKbNoteBySlug(topic, slug);
   if (!note) notFound();

@@ -1,4 +1,4 @@
-import { siteConfig } from "@/config/site";
+import { featureFlags, siteConfig } from "@/config/site";
 import { getAllBlogPosts, getAllKbNotes } from "@/lib/content";
 import { labsRegistry } from "@/features/labs/registry";
 
@@ -8,35 +8,39 @@ export function GET() {
   const baseUrl = siteConfig.url.replace(/\/+$/, "");
   const now = new Date().toISOString();
 
-  const staticRoutes = [
+  const staticPaths = [
     "/",
     "/blog",
-    "/kb",
-    "/projects",
-    "/labs",
-    "/gallery",
+    ...(featureFlags.kb ? ["/kb"] : []),
+    ...(featureFlags.projects ? ["/projects"] : []),
+    ...(featureFlags.labs ? ["/labs"] : []),
+    ...(featureFlags.gallery ? ["/gallery"] : []),
     "/about",
-  ].map(
-    (route) => ({
-      loc: `${baseUrl}${route === "/" ? "" : route}`,
-      lastmod: now,
-    })
-  );
+  ];
+
+  const staticRoutes = staticPaths.map((route) => ({
+    loc: `${baseUrl}${route === "/" ? "" : route}`,
+    lastmod: now,
+  }));
 
   const blogRoutes = getAllBlogPosts().map((post) => ({
     loc: `${baseUrl}/blog/${post.slug}`,
     lastmod: new Date(post.updatedAt ?? post.date).toISOString(),
   }));
 
-  const kbRoutes = getAllKbNotes().map((note) => ({
-    loc: `${baseUrl}${note.href}`,
-    lastmod: new Date(note.updatedAt).toISOString(),
-  }));
+  const kbRoutes = featureFlags.kb
+    ? getAllKbNotes().map((note) => ({
+        loc: `${baseUrl}${note.href}`,
+        lastmod: new Date(note.updatedAt).toISOString(),
+      }))
+    : [];
 
-  const labRoutes = labsRegistry.map((lab) => ({
-    loc: `${baseUrl}/labs/${lab.slug}`,
-    lastmod: now,
-  }));
+  const labRoutes = featureFlags.labs
+    ? labsRegistry.map((lab) => ({
+        loc: `${baseUrl}/labs/${lab.slug}`,
+        lastmod: now,
+      }))
+    : [];
 
   const urls = [...staticRoutes, ...blogRoutes, ...kbRoutes, ...labRoutes]
     .map(

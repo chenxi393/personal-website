@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowUpRight, FlaskConical, Sparkles } from "lucide-react";
+import { featureFlags } from "@/config/site";
 import { labsRegistry } from "@/features/labs/registry";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -17,6 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default function LabsIndexPage() {
+  if (!featureFlags.labs) notFound();
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
       <header className="mb-10 max-w-3xl space-y-2">
